@@ -258,37 +258,34 @@ elif step == 4:
     }
     saved = save_to_sheets(row)
 
-    # ── NIVEL DE RIESGO
-    st.subheader("Tu perfil de riesgo")
-    st.markdown(f"## {ICONS[prediction]} Nivel {prediction}")
+    # ── RESULTADO PRINCIPAL: GAD-7
+    st.subheader("Tu resultado")
+    st.markdown(f"## {ICONS[gad7_level]} Nivel {gad7_level} — GAD-7: {gad7_score}/21")
+    st.caption(f"Categoría clínica: **{gad7_cat}**")
 
-    descriptions = {
-        'Bajo':  "Tu patrón de uso no muestra señales de riesgo significativas. "
-                 "El tipo de uso que describís está asociado a menores niveles de ansiedad en la muestra.",
-        'Medio': "Tu patrón de uso muestra algunas características asociadas a ansiedad moderada, "
-                 "principalmente en la frecuencia de comparación social.",
-        'Alto':  "Tu patrón de uso presenta factores que la investigación asocia a niveles elevados "
-                 "de ansiedad. **Este resultado no es un diagnóstico clínico.** Si sentís que "
-                 "necesitás apoyo, considerá consultar con un profesional de salud mental."
+    gad7_descs = {
+        'Bajo':  "Tu puntaje GAD-7 indica un nivel mínimo o leve de ansiedad generalizada.",
+        'Medio': "Tu puntaje GAD-7 indica un nivel leve de ansiedad. "
+                 "Si los síntomas persisten, puede valer la pena consultarlo con un profesional.",
+        'Alto':  "Tu puntaje GAD-7 indica un nivel moderado a severo de ansiedad. "
+                 "**Este resultado no es un diagnóstico clínico.** "
+                 "Se recomienda consultar con un profesional de salud mental."
     }
-    st.write(descriptions[prediction])
+    st.write(gad7_descs[gad7_level])
 
-    # ── MÉTRICAS
-    st.write("")
-    col1, col2 = st.columns(2)
-    with col1:
-        st.metric("Puntaje GAD-7", f"{gad7_score} / 21")
-        st.caption(f"Categoría clínica: **{gad7_cat}**")
-    with col2:
-        st.metric("Clasificación del modelo", f"Nivel {prediction}")
-        st.caption(f"GAD-7 indica nivel: **{gad7_level}**")
+    st.divider()
+
+    # ── PREDICCIÓN DEL MODELO (secundaria)
+    st.subheader("Predicción del modelo basada en tus hábitos")
+    st.markdown(f"**{ICONS[prediction]} Nivel {prediction}** — según tus patrones de uso de Instagram")
 
     if prediction == gad7_level:
-        st.success("La predicción del modelo coincide con tu puntaje GAD-7.")
+        st.success(f"✓ El modelo predijo correctamente tu nivel ({prediction}) a partir de tus hábitos digitales.")
     else:
-        st.info(f"El modelo predijo **{prediction}** por tus hábitos; tu GAD-7 indica **{gad7_level}**. "
-                f"Esta diferencia es esperada — el modelo no tiene acceso a todos los factores "
-                f"que influyen en la ansiedad.")
+        st.info(f"El modelo predijo **{prediction}** basándose en tus hábitos; "
+                f"tu GAD-7 indica **{gad7_level}**. "
+                f"Esta diferencia ilustra que el modelo captura una parte del fenómeno — "
+                f"los hábitos digitales — pero la ansiedad está influida por muchos otros factores.")
 
     st.divider()
 
