@@ -2,7 +2,7 @@ import streamlit as st
 import pickle
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 from datetime import datetime
 import warnings
 warnings.filterwarnings('ignore')
@@ -295,46 +295,48 @@ elif step == 4:
     # ── VISUALIZACIONES
     st.subheader("Comparación con la muestra del estudio (n=94)")
 
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     levels = ['Bajo', 'Medio', 'Alto']
+    idx    = levels.index(prediction)
+    vals   = [SURVEY_DIST[l] for l in levels]
+    pvals  = [probas.get(l, 0) * 100 for l in levels]
+    bar_colors = [COLORS[l] for l in levels]
+    line_colors = ['black' if i == idx else bar_colors[i] for i in range(3)]
+    line_widths = [3 if i == idx else 0 for i in range(3)]
 
-    # Gráfico 1: distribución de la muestra
-    ax = axes[0]
-    vals  = [SURVEY_DIST[l] for l in levels]
-    bcolors = [COLORS[l] for l in levels]
-    bars = ax.bar(levels, vals, color=bcolors, alpha=0.65, width=0.6)
-    idx  = levels.index(prediction)
-    bars[idx].set_alpha(1.0)
-    bars[idx].set_edgecolor('black')
-    bars[idx].set_linewidth(2.5)
-    for bar, val in zip(bars, vals):
-        ax.text(bar.get_x() + bar.get_width()/2, val + 0.8,
-                f'{val}%', ha='center', fontsize=10, fontweight='bold')
-    ax.set_title('Distribución de la muestra\n(tu perfil = barra remarcada)')
-    ax.set_ylabel('Porcentaje (%)')
-    ax.set_ylim(0, 58)
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
+    col_g1, col_g2 = st.columns(2)
+    with col_g1:
+        fig1 = go.Figure(go.Bar(
+            x=levels, y=vals,
+            marker_color=bar_colors,
+            marker_line_color=line_colors,
+            marker_line_width=line_widths,
+            text=[f'{v}%' for v in vals],
+            textposition='outside'
+        ))
+        fig1.update_layout(
+            title='Distribución de la muestra<br><sup>tu perfil = barra remarcada</sup>',
+            yaxis_title='Porcentaje (%)', yaxis_range=[0, 60],
+            showlegend=False, height=350,
+            margin=dict(t=60, b=20, l=20, r=20)
+        )
+        st.plotly_chart(fig1, use_container_width=True)
 
-    # Gráfico 2: probabilidades del modelo
-    ax = axes[1]
-    pvals = [probas.get(l, 0) * 100 for l in levels]
-    bars2 = ax.bar(levels, pvals, color=bcolors, alpha=0.65, width=0.6)
-    bars2[idx].set_alpha(1.0)
-    bars2[idx].set_edgecolor('black')
-    bars2[idx].set_linewidth(2.5)
-    for bar, val in zip(bars2, pvals):
-        ax.text(bar.get_x() + bar.get_width()/2, val + 0.8,
-                f'{val:.0f}%', ha='center', fontsize=10, fontweight='bold')
-    ax.set_title('Probabilidad estimada\npor el modelo')
-    ax.set_ylabel('Probabilidad (%)')
-    ax.set_ylim(0, 100)
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
-
-    plt.tight_layout()
-    st.pyplot(fig, use_container_width=True)
-    plt.close()
+    with col_g2:
+        fig2 = go.Figure(go.Bar(
+            x=levels, y=pvals,
+            marker_color=bar_colors,
+            marker_line_color=line_colors,
+            marker_line_width=line_widths,
+            text=[f'{v:.0f}%' for v in pvals],
+            textposition='outside'
+        ))
+        fig2.update_layout(
+            title='Probabilidad estimada<br><sup>por el modelo</sup>',
+            yaxis_title='Probabilidad (%)', yaxis_range=[0, 100],
+            showlegend=False, height=350,
+            margin=dict(t=60, b=20, l=20, r=20)
+        )
+        st.plotly_chart(fig2, use_container_width=True)
 
     st.divider()
 
