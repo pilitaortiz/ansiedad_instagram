@@ -298,42 +298,44 @@ elif step == 4:
     levels = ['Bajo', 'Medio', 'Alto']
     idx    = levels.index(prediction)
     vals   = [SURVEY_DIST[l] for l in levels]
-    pvals  = [probas.get(l, 0) * 100 for l in levels]
+    pvals  = [round(probas.get(l, 0) * 100, 1) for l in levels]
     bar_colors = [COLORS[l] for l in levels]
-    line_colors = ['black' if i == idx else bar_colors[i] for i in range(3)]
-    line_widths = [3 if i == idx else 0 for i in range(3)]
 
     col_g1, col_g2 = st.columns(2)
     with col_g1:
-        fig1 = go.Figure(go.Bar(
-            x=levels, y=vals,
-            marker_color=bar_colors,
-            marker_line_color=line_colors,
-            marker_line_width=line_widths,
-            text=[f'{v}%' for v in vals],
-            textposition='outside'
-        ))
+        traces1 = [go.Bar(
+            x=[levels[i]], y=[vals[i]],
+            name=levels[i],
+            marker_color=bar_colors[i],
+            marker_line_color='black' if i == idx else bar_colors[i],
+            marker_line_width=3 if i == idx else 0,
+            text=f'{vals[i]}%', textposition='outside',
+            showlegend=False
+        ) for i in range(3)]
+        fig1 = go.Figure(data=traces1)
         fig1.update_layout(
             title='Distribución de la muestra<br><sup>tu perfil = barra remarcada</sup>',
             yaxis_title='Porcentaje (%)', yaxis_range=[0, 60],
-            showlegend=False, height=350,
+            barmode='group', height=350,
             margin=dict(t=60, b=20, l=20, r=20)
         )
         st.plotly_chart(fig1, use_container_width=True)
 
     with col_g2:
-        fig2 = go.Figure(go.Bar(
-            x=levels, y=pvals,
-            marker_color=bar_colors,
-            marker_line_color=line_colors,
-            marker_line_width=line_widths,
-            text=[f'{v:.0f}%' for v in pvals],
-            textposition='outside'
-        ))
+        traces2 = [go.Bar(
+            x=[levels[i]], y=[pvals[i]],
+            name=levels[i],
+            marker_color=bar_colors[i],
+            marker_line_color='black' if i == idx else bar_colors[i],
+            marker_line_width=3 if i == idx else 0,
+            text=f'{pvals[i]}%', textposition='outside',
+            showlegend=False
+        ) for i in range(3)]
+        fig2 = go.Figure(data=traces2)
         fig2.update_layout(
             title='Probabilidad estimada<br><sup>por el modelo</sup>',
             yaxis_title='Probabilidad (%)', yaxis_range=[0, 100],
-            showlegend=False, height=350,
+            barmode='group', height=350,
             margin=dict(t=60, b=20, l=20, r=20)
         )
         st.plotly_chart(fig2, use_container_width=True)
